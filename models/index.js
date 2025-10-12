@@ -20,6 +20,8 @@ module.exports = (() => {
 
     const Product = models.products;
     const User = models.users;
+    const Cart = models.carts;
+    const CartItem = models.cart_items;
 
     User.hasMany(Product, {
       foreignKey: "userId",
@@ -28,6 +30,28 @@ module.exports = (() => {
 
     Product.belongsTo(User, {
       foreignKey: "userId",
+      onDelete: "CASCADE",
+    });
+
+    User.hasOne(Cart, {
+      foreignKey: "userId",
+      onDelete: "CASCADE",
+    });
+
+    Cart.belongsTo(User, {
+      foreignKey: "userId",
+      onDelete: "CASCADE",
+    });
+
+    Cart.belongsToMany(Product, {
+      through: CartItem,
+      foreignKey: "cartId",
+      onDelete: "CASCADE",
+    });
+
+    Product.belongsToMany(Cart, {
+      through: CartItem,
+      foreignKey: "productId",
       onDelete: "CASCADE",
     });
 
