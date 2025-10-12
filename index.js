@@ -4,9 +4,23 @@ const PORT = process.env.PORT || 4000;
 
 const models = require("./models");
 const sequelize = models.sequelize;
+const User = models.users;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(async (req, res, next) => {
+  try {
+    const user = await User.findByPk(1);
+    if (user) {
+      req.user = user;
+    }
+    next();
+  } catch (error) {
+    console.error("Viga kasutaja laadimisel:", error);
+    next();
+  }
+});
 
 const adminRoutes = require("./routes/admin/products");
 const shopRoutes = require("./routes/shop");
@@ -31,8 +45,15 @@ app.use((req, res) => {
 
 sequelize
   .sync({ force: false })
-  .then(() => {
+  .then(async () => {
     console.log("Andmebaas sünkroniseeritud");
+
+    const user = await User.create({
+      name: "Test User",
+      email: "test@example.com",
+    });
+    console.log("Dummy kasutaja loodud:", user.name);
+
     app.listen(PORT, () => {
       console.log(`Server töötab aadressil http://localhost:${PORT}`);
     });

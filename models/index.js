@@ -18,6 +18,19 @@ module.exports = (() => {
       }
     }
 
+    const Product = models.products;
+    const User = models.users;
+
+    User.hasMany(Product, {
+      foreignKey: "userId",
+      onDelete: "CASCADE",
+    });
+
+    Product.belongsTo(User, {
+      foreignKey: "userId",
+      onDelete: "CASCADE",
+    });
+
     Object.values(models).forEach((modelName) => {
       if (typeof modelName.associate === "function") {
         modelName.associate(models);

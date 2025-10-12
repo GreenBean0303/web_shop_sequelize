@@ -4,11 +4,19 @@ exports.postAddProduct = async (req, res) => {
   try {
     const { title, price, imageUrl, description } = req.body;
 
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Kasutaja pole autentitud",
+      });
+    }
+
     const product = await Product.create({
       title,
       price,
       imageUrl,
       description,
+      userId: req.user.id,
     });
 
     res.status(201).json({
