@@ -48,11 +48,17 @@ sequelize
   .then(async () => {
     console.log("Andmebaas sünkroniseeritud");
 
-    const user = await User.create({
-      name: "Test User",
-      email: "test@example.com",
-    });
-    console.log("Dummy kasutaja loodud:", user.name);
+  
+    const existingUser = await User.findByPk(1);
+    if (!existingUser) {
+      const user = await User.create({
+        name: "Test User",
+        email: "test@example.com",
+      });
+      console.log("Dummy kasutaja loodud:", user.name);
+    } else {
+      console.log("Dummy kasutaja juba olemas:", existingUser.name);
+    }
 
     app.listen(PORT, () => {
       console.log(`Server töötab aadressil http://localhost:${PORT}`);
